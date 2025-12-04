@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcHub - All-in-One Calculator Suite</title>
+    
+    <!-- Google AdSense Code -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3889866166086688" crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-3889866166086688">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --text-secondary: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --radius: 12px;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+        }
+
+        /* Header */
+        .header {
+            padding: 1rem 5%;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1.5rem 0;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .tool-category {
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .tool-item {
+            padding: 0.875rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0.25rem 0;
+        }
+
+        .tool-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+        }
+
+        .tool-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tool-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .content-area {
+            min-height: calc(100vh - 180px);
+        }
+
+        .calculator-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .calculator-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .calculator-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .input-field {
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Buttons */
+        .calculate-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 1rem auto;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Result Display */
+        .result-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: var(--radius);
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 0.5rem 0;
+            line-height: 1.2;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            line-height: 1.4;
+        }
+
+        /* AdSense Ad Containers */
+        .ad-container {
+            margin: 2rem auto;
+            text-align: center;
+            width: 100%;
+        }
+
+        .ad-banner {
+            width: 100%;
+            max-width: 728px;
+            height: 90px;
+            margin: 1rem auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        .ad-square {
+            width: 300px;
+            height: 250px;
+            margin: 1rem auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        .ad-inline {
+            width: 100%;
+            height: 100px;
+            margin: 1.5rem 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        /* Mobile Tools Grid */
+        .mobile-tools {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .mobile-tool {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+        }
+
+        .mobile-tool:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .mobile-tool.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--primary);
+        }
+
+        .mobile-tool-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mobile-tool-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 2rem 5%;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Calculator Content Area */
+        .calculator-content {
+            display: none;
+        }
+
+        .calculator-content.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .mobile-tools {
+                display: grid;
+            }
+            
+            .calculator-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .calculator-card {
+                padding: 1.5rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .calculate-btn {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .ad-banner {
+                height: 60px;
+            }
+            
+            .ad-square {
+                width: 250px;
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .calculator-card {
+                padding: 1rem;
+            }
+            
+            .input-row {
+                gap: 1rem;
+            }
+            
+            .mobile-tools {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">📊 Calculator Converter</div>
+            <div class="btn-group" style="margin: 0; gap: 0.5rem;">
+                <button class="calculate-btn" onclick="resetAllCalculators()" style="padding: 0.5rem 1rem; font-size: 0.9rem; max-width: 120px;">
+                    <span>Reset All</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Top Banner Ad -->
+    <div class="ad-container">
+        <div class="ad-banner">
+            <!-- AdSense Banner Ad -->
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-layout="in-article"
+                 data-ad-format="fluid"
+                 data-ad-client="ca-pub-3889866166086688"
+                 data-ad-slot="1234567890"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Sidebar Square Ad -->
+            <div class="ad-square">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-3889866166086688"
+                     data-ad-slot="0987654321"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+
+            <!-- Calculator Categories -->
+            <div class="tool-category">Currency & Finance</div>
+            <div class="tool-item active" onclick="showCalculator('currency')">
+                <span class="tool-icon">💰</span>
+                <span>Currency</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('discount')">
+                <span class="tool-icon">🏷️</span>
+                <span>Discount</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('gst')">
+                <span class="tool-icon">📊</span>
+                <span>GST</span>
+            </div>
+
+            <div class="tool-category">Measurements</div>
+            <div class="tool-item" onclick="showCalculator('length')">
+                <span class="tool-icon">📏</span>
+                <span>Length</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('mass')">
+                <span class="tool-icon">⚖️</span>
+                <span>Mass</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('area')">
+                <span class="tool-icon">📐</span>
+                <span>Area</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('volume')">
+                <span class="tool-icon">🧪</span>
+                <span>Volume</span>
+            </div>
+
+            <div class="tool-category">Time & Data</div>
+            <div class="tool-item" onclick="showCalculator('time')">
+                <span class="tool-icon">⏰</span>
+                <span>Time</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('data')">
+                <span class="tool-icon">💾</span>
+                <span>Data</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('speed')">
+                <span class="tool-icon">🚀</span>
+                <span>Speed</span>
+            </div>
+
+            <div class="tool-category">Science & Math</div>
+            <div class="tool-item" onclick="showCalculator('temperature')">
+                <span class="tool-icon">🌡️</span>
+                <span>Temperature</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('bmi')">
+                <span class="tool-icon">💪</span>
+                <span>BMI</span>
+            </div>
+            <div class="tool-item" onclick="showCalculator('numeral')">
+                <span class="tool-icon">🔢</span>
+                <span>Numeral System</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Mobile Tools Grid -->
+            <div class="mobile-tools">
+                <!-- Mobile tools populated by JavaScript -->
+            </div>
+
+            <!-- Calculator Content -->
+            <div id="calculator-content">
+                <!-- Currency Converter -->
+                <div id="currency-calc" class="calculator-content active">
+                    <div class="calculator-header">
+                        <h1>Currency Converter</h1>
+                        <p>Convert between world currencies with real-time exchange rates</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Amount</label>
+                                    <input type="number" id="currency-amount" placeholder="Enter amount" min="0" step="0.01" value="100">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Currency</label>
+                                    <select id="currency-from">
+                                        <option value="USD">🇺🇸 US Dollar (USD)</option>
+                                        <option value="EUR">🇪🇺 Euro (EUR)</option>
+                                        <option value="GBP">🇬🇧 British Pound (GBP)</option>
+                                        <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+                                        <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+                                        <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+                                        <option value="CHF">🇨🇭 Swiss Franc (CHF)</option>
+                                        <option value="CNY">🇨🇳 Chinese Yuan (CNY)</option>
+                                        <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+                                        <option value="BRL">🇧🇷 Brazilian Real (BRL)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Currency</label>
+                                    <select id="currency-to">
+                                        <option value="EUR">🇪🇺 Euro (EUR)</option>
+                                        <option value="USD">🇺🇸 US Dollar (USD)</option>
+                                        <option value="GBP">🇬🇧 British Pound (GBP)</option>
+                                        <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+                                        <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+                                        <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+                                        <option value="CHF">🇨🇭 Swiss Franc (CHF)</option>
+                                        <option value="CNY">🇨🇳 Chinese Yuan (CNY)</option>
+                                        <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+                                        <option value="BRL">🇧🇷 Brazilian Real (BRL)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateCurrency()">
+                                <span>Convert Currency</span>
+                                <span>💱</span>
+                            </button>
+                        </div>
+                        <div id="currency-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Length Converter -->
+                <div id="length-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Length Converter</h1>
+                        <p>Convert between different length measurement units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Length Value</label>
+                                    <input type="number" id="length-value" placeholder="Enter length" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="length-from">
+                                        <option value="meter">Meter (m)</option>
+                                        <option value="centimeter">Centimeter (cm)</option>
+                                        <option value="millimeter">Millimeter (mm)</option>
+                                        <option value="kilometer">Kilometer (km)</option>
+                                        <option value="inch">Inch (in)</option>
+                                        <option value="foot">Foot (ft)</option>
+                                        <option value="yard">Yard (yd)</option>
+                                        <option value="mile">Mile (mi)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="length-to">
+                                        <option value="centimeter">Centimeter (cm)</option>
+                                        <option value="meter">Meter (m)</option>
+                                        <option value="millimeter">Millimeter (mm)</option>
+                                        <option value="kilometer">Kilometer (km)</option>
+                                        <option value="inch">Inch (in)</option>
+                                        <option value="foot">Foot (ft)</option>
+                                        <option value="yard">Yard (yd)</option>
+                                        <option value="mile">Mile (mi)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateLength()">
+                                <span>Convert Length</span>
+                                <span>📏</span>
+                            </button>
+                        </div>
+                        <div id="length-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Mass Converter -->
+                <div id="mass-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Mass Converter</h1>
+                        <p>Convert between different mass/weight measurement units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Mass Value</label>
+                                    <input type="number" id="mass-value" placeholder="Enter mass" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="mass-from">
+                                        <option value="kilogram">Kilogram (kg)</option>
+                                        <option value="gram">Gram (g)</option>
+                                        <option value="milligram">Milligram (mg)</option>
+                                        <option value="pound">Pound (lb)</option>
+                                        <option value="ounce">Ounce (oz)</option>
+                                        <option value="stone">Stone (st)</option>
+                                        <option value="ton">Metric Ton (t)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="mass-to">
+                                        <option value="gram">Gram (g)</option>
+                                        <option value="kilogram">Kilogram (kg)</option>
+                                        <option value="milligram">Milligram (mg)</option>
+                                        <option value="pound">Pound (lb)</option>
+                                        <option value="ounce">Ounce (oz)</option>
+                                        <option value="stone">Stone (st)</option>
+                                        <option value="ton">Metric Ton (t)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateMass()">
+                                <span>Convert Mass</span>
+                                <span>⚖️</span>
+                            </button>
+                        </div>
+                        <div id="mass-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Area Converter -->
+                <div id="area-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Area Converter</h1>
+                        <p>Convert between different area measurement units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Area Value</label>
+                                    <input type="number" id="area-value" placeholder="Enter area" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="area-from">
+                                        <option value="m2">Square Meter (m²)</option>
+                                        <option value="cm2">Square Centimeter (cm²)</option>
+                                        <option value="km2">Square Kilometer (km²)</option>
+                                        <option value="hectare">Hectare (ha)</option>
+                                        <option value="acre">Acre (ac)</option>
+                                        <option value="inch2">Square Inch (in²)</option>
+                                        <option value="foot2">Square Foot (ft²)</option>
+                                        <option value="yard2">Square Yard (yd²)</option>
+                                        <option value="mile2">Square Mile (mi²)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="area-to">
+                                        <option value="cm2">Square Centimeter (cm²)</option>
+                                        <option value="m2">Square Meter (m²)</option>
+                                        <option value="km2">Square Kilometer (km²)</option>
+                                        <option value="hectare">Hectare (ha)</option>
+                                        <option value="acre">Acre (ac)</option>
+                                        <option value="inch2">Square Inch (in²)</option>
+                                        <option value="foot2">Square Foot (ft²)</option>
+                                        <option value="yard2">Square Yard (yd²)</option>
+                                        <option value="mile2">Square Mile (mi²)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateArea()">
+                                <span>Convert Area</span>
+                                <span>📐</span>
+                            </button>
+                        </div>
+                        <div id="area-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Time Converter -->
+                <div id="time-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Time Converter</h1>
+                        <p>Convert between different time units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Time Value</label>
+                                    <input type="number" id="time-value" placeholder="Enter time" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="time-from">
+                                        <option value="hour">Hour (hr)</option>
+                                        <option value="minute">Minute (min)</option>
+                                        <option value="second">Second (s)</option>
+                                        <option value="millisecond">Millisecond (ms)</option>
+                                        <option value="day">Day (day)</option>
+                                        <option value="week">Week (wk)</option>
+                                        <option value="month">Month (mo)</option>
+                                        <option value="year">Year (yr)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="time-to">
+                                        <option value="minute">Minute (min)</option>
+                                        <option value="hour">Hour (hr)</option>
+                                        <option value="second">Second (s)</option>
+                                        <option value="millisecond">Millisecond (ms)</option>
+                                        <option value="day">Day (day)</option>
+                                        <option value="week">Week (wk)</option>
+                                        <option value="month">Month (mo)</option>
+                                        <option value="year">Year (yr)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateTime()">
+                                <span>Convert Time</span>
+                                <span>⏰</span>
+                            </button>
+                        </div>
+                        <div id="time-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Data Storage Converter -->
+                <div id="data-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Data Storage Converter</h1>
+                        <p>Convert between different digital storage units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Data Value</label>
+                                    <input type="number" id="data-value" placeholder="Enter data size" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="data-from">
+                                        <option value="megabyte">Megabyte (MB)</option>
+                                        <option value="kilobyte">Kilobyte (KB)</option>
+                                        <option value="byte">Byte (B)</option>
+                                        <option value="bit">Bit (b)</option>
+                                        <option value="gigabyte">Gigabyte (GB)</option>
+                                        <option value="terabyte">Terabyte (TB)</option>
+                                        <option value="petabyte">Petabyte (PB)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="data-to">
+                                        <option value="kilobyte">Kilobyte (KB)</option>
+                                        <option value="megabyte">Megabyte (MB)</option>
+                                        <option value="byte">Byte (B)</option>
+                                        <option value="bit">Bit (b)</option>
+                                        <option value="gigabyte">Gigabyte (GB)</option>
+                                        <option value="terabyte">Terabyte (TB)</option>
+                                        <option value="petabyte">Petabyte (PB)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateData()">
+                                <span>Convert Data</span>
+                                <span>💾</span>
+                            </button>
+                        </div>
+                        <div id="data-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Discount Calculator -->
+                <div id="discount-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Discount Calculator</h1>
+                        <p>Calculate discounts and final prices</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Original Price ($)</label>
+                                    <input type="number" id="original-price" placeholder="Enter original price" min="0" step="0.01" value="100">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Discount Percentage (%)</label>
+                                    <input type="number" id="discount-percent" placeholder="Enter discount %" min="0" max="100" step="0.01" value="10">
+                                </div>
+                                <div class="input-field">
+                                    <label>Tax Percentage (%)</label>
+                                    <input type="number" id="tax-percent" placeholder="Enter tax % (optional)" min="0" step="0.01" value="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateDiscount()">
+                                <span>Calculate Discount</span>
+                                <span>🏷️</span>
+                            </button>
+                        </div>
+                        <div id="discount-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Volume Converter -->
+                <div id="volume-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Volume Converter</h1>
+                        <p>Convert between different volume measurement units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Volume Value</label>
+                                    <input type="number" id="volume-value" placeholder="Enter volume" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="volume-from">
+                                        <option value="liter">Liter (L)</option>
+                                        <option value="ml">Milliliter (mL)</option>
+                                        <option value="gallon">Gallon (gal)</option>
+                                        <option value="quart">Quart (qt)</option>
+                                        <option value="pint">Pint (pt)</option>
+                                        <option value="cup">Cup (cup)</option>
+                                        <option value="tablespoon">Tablespoon (tbsp)</option>
+                                        <option value="teaspoon">Teaspoon (tsp)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="volume-to">
+                                        <option value="ml">Milliliter (mL)</option>
+                                        <option value="liter">Liter (L)</option>
+                                        <option value="gallon">Gallon (gal)</option>
+                                        <option value="quart">Quart (qt)</option>
+                                        <option value="pint">Pint (pt)</option>
+                                        <option value="cup">Cup (cup)</option>
+                                        <option value="tablespoon">Tablespoon (tbsp)</option>
+                                        <option value="teaspoon">Teaspoon (tsp)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateVolume()">
+                                <span>Convert Volume</span>
+                                <span>🧪</span>
+                            </button>
+                        </div>
+                        <div id="volume-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Numeral System Converter -->
+                <div id="numeral-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Numeral System Converter</h1>
+                        <p>Convert numbers between different numeral systems</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Number Value</label>
+                                    <input type="text" id="numeral-value" placeholder="Enter number" value="100">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From System</label>
+                                    <select id="numeral-from">
+                                        <option value="decimal">Decimal (Base 10)</option>
+                                        <option value="binary">Binary (Base 2)</option>
+                                        <option value="octal">Octal (Base 8)</option>
+                                        <option value="hexadecimal">Hexadecimal (Base 16)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To System</label>
+                                    <select id="numeral-to">
+                                        <option value="binary">Binary (Base 2)</option>
+                                        <option value="decimal">Decimal (Base 10)</option>
+                                        <option value="octal">Octal (Base 8)</option>
+                                        <option value="hexadecimal">Hexadecimal (Base 16)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateNumeral()">
+                                <span>Convert Number</span>
+                                <span>🔢</span>
+                            </button>
+                        </div>
+                        <div id="numeral-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Speed Converter -->
+                <div id="speed-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Speed Converter</h1>
+                        <p>Convert between different speed measurement units</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Speed Value</label>
+                                    <input type="number" id="speed-value" placeholder="Enter speed" min="0" step="0.01" value="1">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Unit</label>
+                                    <select id="speed-from">
+                                        <option value="kph">Kilometers per Hour (km/h)</option>
+                                        <option value="mph">Miles per Hour (mph)</option>
+                                        <option value="mps">Meters per Second (m/s)</option>
+                                        <option value="knot">Knots (kn)</option>
+                                        <option value="mach">Mach (M)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Unit</label>
+                                    <select id="speed-to">
+                                        <option value="mph">Miles per Hour (mph)</option>
+                                        <option value="kph">Kilometers per Hour (km/h)</option>
+                                        <option value="mps">Meters per Second (m/s)</option>
+                                        <option value="knot">Knots (kn)</option>
+                                        <option value="mach">Mach (M)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateSpeed()">
+                                <span>Convert Speed</span>
+                                <span>🚀</span>
+                            </button>
+                        </div>
+                        <div id="speed-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- Temperature Converter -->
+                <div id="temperature-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>Temperature Converter</h1>
+                        <p>Convert between different temperature scales</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Temperature Value</label>
+                                    <input type="number" id="temp-value" placeholder="Enter temperature" step="0.01" value="0">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>From Scale</label>
+                                    <select id="temp-from">
+                                        <option value="celsius">Celsius (°C)</option>
+                                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                                        <option value="kelvin">Kelvin (K)</option>
+                                    </select>
+                                </div>
+                                <div class="input-field">
+                                    <label>To Scale</label>
+                                    <select id="temp-to">
+                                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                                        <option value="celsius">Celsius (°C)</option>
+                                        <option value="kelvin">Kelvin (K)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateTemperature()">
+                                <span>Convert Temperature</span>
+                                <span>🌡️</span>
+                            </button>
+                        </div>
+                        <div id="temp-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- BMI Calculator -->
+                <div id="bmi-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>BMI Calculator</h1>
+                        <p>Calculate your Body Mass Index and understand your health category</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Height (cm)</label>
+                                    <input type="number" id="bmi-height" placeholder="Enter height" min="0" step="0.01" value="170">
+                                </div>
+                                <div class="input-field">
+                                    <label>Weight (kg)</label>
+                                    <input type="number" id="bmi-weight" placeholder="Enter weight" min="0" step="0.01" value="70">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Age (optional)</label>
+                                    <input type="number" id="bmi-age" placeholder="Age" min="0" max="150" step="1">
+                                </div>
+                                <div class="input-field">
+                                    <label>Gender (optional)</label>
+                                    <select id="bmi-gender">
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateBMI()">
+                                <span>Calculate BMI</span>
+                                <span>💪</span>
+                            </button>
+                        </div>
+                        <div id="bmi-result" class="result-container"></div>
+                    </div>
+                </div>
+
+                <!-- GST Calculator -->
+                <div id="gst-calc" class="calculator-content">
+                    <div class="calculator-header">
+                        <h1>GST Calculator</h1>
+                        <p>Calculate Goods and Services Tax amounts</p>
+                    </div>
+                    
+                    <div class="calculator-card">
+                        <div class="input-group">
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>Amount Before GST ($)</label>
+                                    <input type="number" id="gst-amount" placeholder="Enter amount" min="0" step="0.01" value="100">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-field">
+                                    <label>GST Rate (%)</label>
+                                    <input type="number" id="gst-rate" placeholder="Enter GST rate" min="0" max="100" step="0.01" value="18">
+                                </div>
+                                <div class="input-field">
+                                    <label>Calculate</label>
+                                    <select id="gst-type">
+                                        <option value="add">Add GST to Amount</option>
+                                        <option value="remove">Remove GST from Amount</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button class="calculate-btn" onclick="calculateGST()">
+                                <span>Calculate GST</span>
+                                <span>📊</span>
+                            </button>
+                        </div>
+                        <div id="gst-result" class="result-container"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Banner Ad -->
+    <div class="ad-container">
+        <div class="ad-banner">
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-layout="in-article"
+                 data-ad-format="fluid"
+                 data-ad-client="ca-pub-3889866166086688"
+                 data-ad-slot="1122334455"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="#" onclick="showCalculator('currency'); return false;">All Calculators</a>
+            <a href="#" onclick="resetAllCalculators(); return false;">Reset All</a>
+        </div>
+        <div class="footer-text">
+            <p>© 2024 Calculator Converter. All calculations are provided for informational purposes only.</p>
+            <p>This site uses Google AdSense to display relevant advertisements.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize mobile tools
+        function initializeMobileTools() {
+            const mobileToolsContainer = document.querySelector('.mobile-tools');
+            const tools = [
+                { id: 'currency', name: 'Currency', icon: '💰' },
+                { id: 'length', name: 'Length', icon: '📏' },
+                { id: 'mass', name: 'Mass', icon: '⚖️' },
+                { id: 'area', name: 'Area', icon: '📐' },
+                { id: 'time', name: 'Time', icon: '⏰' },
+                { id: 'data', name: 'Data', icon: '💾' },
+                { id: 'discount', name: 'Discount', icon: '🏷️' },
+                { id: 'volume', name: 'Volume', icon: '🧪' },
+                { id: 'numeral', name: 'Numeral', icon: '🔢' },
+                { id: 'speed', name: 'Speed', icon: '🚀' },
+                { id: 'temperature', name: 'Temperature', icon: '🌡️' },
+                { id: 'bmi', name: 'BMI', icon: '💪' },
+                { id: 'gst', name: 'GST', icon: '📊' }
+            ];
+
+            mobileToolsContainer.innerHTML = '';
+            tools.forEach(tool => {
+                const toolElement = document.createElement('div');
+                toolElement.className = 'mobile-tool';
+                toolElement.onclick = () => showCalculator(tool.id);
+                toolElement.innerHTML = `
+                    <div class="mobile-tool-icon">${tool.icon}</div>
+                    <div class="mobile-tool-name">${tool.name}</div>
+                `;
+                mobileToolsContainer.appendChild(toolElement);
+            });
+        }
+
+        // Show calculator
+        function showCalculator(type) {
+            // Hide all calculators
+            document.querySelectorAll('.calculator-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected calculator
+            document.getElementById(`${type}-calc`).classList.add('active');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.tool-item').forEach(el => {
+                el.classList.remove('active');
+                if (el.getAttribute('onclick')?.includes(type)) {
+                    el.classList.add('active');
+                }
+            });
+            
+            // Update mobile tools active state
+            document.querySelectorAll('.mobile-tool').forEach(el => {
+                el.classList.remove('active');
+                if (el.querySelector('.mobile-tool-name').textContent === type.charAt(0).toUpperCase() + type.slice(1)) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        // Reset all calculators
+        function resetAllCalculators() {
+            // Clear all inputs
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = input.id === 'currency-amount' ? '100' : 
+                            input.id === 'length-value' ? '1' :
+                            input.id === 'mass-value' ? '1' :
+                            input.id === 'area-value' ? '1' :
+                            input.id === 'time-value' ? '1' :
+                            input.id === 'data-value' ? '1' :
+                            input.id === 'original-price' ? '100' :
+                            input.id === 'discount-percent' ? '10' :
+                            input.id === 'tax-percent' ? '0' :
+                            input.id === 'volume-value' ? '1' :
+                            input.id === 'speed-value' ? '1' :
+                            input.id === 'temp-value' ? '0' :
+                            input.id === 'bmi-height' ? '170' :
+                            input.id === 'bmi-weight' ? '70' :
+                            input.id === 'bmi-age' ? '' :
+                            input.id === 'gst-amount' ? '100' :
+                            input.id === 'gst-rate' ? '18' : '';
+            });
+            
+            // Reset numeral value
+            document.getElementById('numeral-value').value = '100';
+            
+            // Reset all selects
+            document.querySelectorAll('select').forEach(select => {
+                select.selectedIndex = 0;
+            });
+            
+            // Reset GST type
+            document.getElementById('gst-type').selectedIndex = 0;
+            
+            // Reset gender
+            document.getElementById('bmi-gender').selectedIndex = 0;
+            
+            // Hide all results
+            document.querySelectorAll('.result-container').forEach(result => {
+                result.classList.remove('show');
+                result.innerHTML = '';
+            });
+            
+            // Show currency calculator
+            showCalculator('currency');
+        }
+
+        // Refresh AdSense ads
+        function refreshAds() {
+            try {
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (error) {
+                console.log('AdSense refresh error:', error);
+            }
+        }
+
+        // ==================== CALCULATION FUNCTIONS ====================
+
+        // 1. Currency Converter
+        function calculateCurrency() {
+            const amount = parseFloat(document.getElementById('currency-amount').value);
+            const fromCurrency = document.getElementById('currency-from').value;
+            const toCurrency = document.getElementById('currency-to').value;
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            const exchangeRates = {
+                USD: 1, EUR: 0.92, GBP: 0.79, JPY: 148.50, CAD: 1.36,
+                AUD: 1.52, CHF: 0.88, CNY: 7.18, INR: 83.30, BRL: 4.95
+            };
+            
+            const amountInUSD = amount / exchangeRates[fromCurrency];
+            const result = amountInUSD * exchangeRates[toCurrency];
+            
+            const resultDiv = document.getElementById('currency-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${amount.toFixed(2)} ${fromCurrency} =</div>
+                <div class="result-value">${result.toFixed(2)} ${toCurrency}</div>
+                <div class="result-label">Exchange Rate: 1 ${fromCurrency} = ${(exchangeRates[toCurrency]/exchangeRates[fromCurrency]).toFixed(4)} ${toCurrency}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 2. Length Converter
+        function calculateLength() {
+            const value = parseFloat(document.getElementById('length-value').value);
+            const fromUnit = document.getElementById('length-from').value;
+            const toUnit = document.getElementById('length-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid length');
+                return;
+            }
+            
+            const conversions = {
+                meter: 1,
+                centimeter: 100,
+                millimeter: 1000,
+                kilometer: 0.001,
+                inch: 39.3701,
+                foot: 3.28084,
+                yard: 1.09361,
+                mile: 0.000621371
+            };
+            
+            const valueInMeters = value / conversions[fromUnit];
+            const result = valueInMeters * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('length-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 3. Mass Converter
+        function calculateMass() {
+            const value = parseFloat(document.getElementById('mass-value').value);
+            const fromUnit = document.getElementById('mass-from').value;
+            const toUnit = document.getElementById('mass-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid mass');
+                return;
+            }
+            
+            const conversions = {
+                kilogram: 1,
+                gram: 1000,
+                milligram: 1000000,
+                pound: 2.20462,
+                ounce: 35.274,
+                stone: 0.157473,
+                ton: 0.001
+            };
+            
+            const valueInKg = value / conversions[fromUnit];
+            const result = valueInKg * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('mass-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 4. Area Converter
+        function calculateArea() {
+            const value = parseFloat(document.getElementById('area-value').value);
+            const fromUnit = document.getElementById('area-from').value;
+            const toUnit = document.getElementById('area-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid area');
+                return;
+            }
+            
+            const conversions = {
+                m2: 1,
+                cm2: 10000,
+                km2: 0.000001,
+                hectare: 0.0001,
+                acre: 0.000247105,
+                inch2: 1550,
+                foot2: 10.7639,
+                yard2: 1.19599,
+                mile2: 0.000000386102
+            };
+            
+            const valueInM2 = value / conversions[fromUnit];
+            const result = valueInM2 * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('area-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 5. Time Converter
+        function calculateTime() {
+            const value = parseFloat(document.getElementById('time-value').value);
+            const fromUnit = document.getElementById('time-from').value;
+            const toUnit = document.getElementById('time-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid time');
+                return;
+            }
+            
+            const conversions = {
+                hour: 1,
+                minute: 60,
+                second: 3600,
+                millisecond: 3600000,
+                day: 0.0416667,
+                week: 0.00595238,
+                month: 0.00136986,
+                year: 0.000114155
+            };
+            
+            const valueInHours = value / conversions[fromUnit];
+            const result = valueInHours * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('time-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 6. Data Storage Converter
+        function calculateData() {
+            const value = parseFloat(document.getElementById('data-value').value);
+            const fromUnit = document.getElementById('data-from').value;
+            const toUnit = document.getElementById('data-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid data size');
+                return;
+            }
+            
+            const conversions = {
+                megabyte: 1,
+                kilobyte: 1024,
+                byte: 1048576,
+                bit: 8388608,
+                gigabyte: 0.000976562,
+                terabyte: 0.000000953674,
+                petabyte: 0.000000000931323
+            };
+            
+            const valueInMB = value / conversions[fromUnit];
+            const result = valueInMB * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('data-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 7. Discount Calculator
+        function calculateDiscount() {
+            const originalPrice = parseFloat(document.getElementById('original-price').value);
+            const discountPercent = parseFloat(document.getElementById('discount-percent').value);
+            const taxPercent = parseFloat(document.getElementById('tax-percent').value) || 0;
+            
+            if (!originalPrice || originalPrice <= 0 || !discountPercent || discountPercent < 0) {
+                alert('Please enter valid prices and discount percentage');
+                return;
+            }
+            
+            const discountAmount = originalPrice * (discountPercent / 100);
+            const priceAfterDiscount = originalPrice - discountAmount;
+            const taxAmount = priceAfterDiscount * (taxPercent / 100);
+            const finalPrice = priceAfterDiscount + taxAmount;
+            
+            const resultDiv = document.getElementById('discount-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">Original Price: $${originalPrice.toFixed(2)}</div>
+                <div class="result-label">Discount (${discountPercent}%): -$${discountAmount.toFixed(2)}</div>
+                <div class="result-label">Price After Discount: $${priceAfterDiscount.toFixed(2)}</div>
+                ${taxPercent > 0 ? `<div class="result-label">Tax (${taxPercent}%): +$${taxAmount.toFixed(2)}</div>` : ''}
+                <div class="result-value" style="color: var(--secondary);">Final Price: $${finalPrice.toFixed(2)}</div>
+                <div class="result-label">You save: $${discountAmount.toFixed(2)} (${discountPercent}%)</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 8. Volume Converter
+        function calculateVolume() {
+            const value = parseFloat(document.getElementById('volume-value').value);
+            const fromUnit = document.getElementById('volume-from').value;
+            const toUnit = document.getElementById('volume-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid volume');
+                return;
+            }
+            
+            const conversions = {
+                liter: 1,
+                ml: 1000,
+                gallon: 0.264172,
+                quart: 1.05669,
+                pint: 2.11338,
+                cup: 4.22675,
+                tablespoon: 67.628,
+                teaspoon: 202.884
+            };
+            
+            const valueInLiters = value / conversions[fromUnit];
+            const result = valueInLiters * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('volume-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 9. Numeral System Converter
+        function calculateNumeral() {
+            const value = document.getElementById('numeral-value').value.trim();
+            const fromSystem = document.getElementById('numeral-from').value;
+            const toSystem = document.getElementById('numeral-to').value;
+            
+            if (!value) {
+                alert('Please enter a valid number');
+                return;
+            }
+            
+            let decimalValue;
+            
+            try {
+                switch(fromSystem) {
+                    case 'decimal':
+                        decimalValue = parseInt(value, 10);
+                        break;
+                    case 'binary':
+                        decimalValue = parseInt(value, 2);
+                        break;
+                    case 'octal':
+                        decimalValue = parseInt(value, 8);
+                        break;
+                    case 'hexadecimal':
+                        decimalValue = parseInt(value, 16);
+                        break;
+                }
+                
+                if (isNaN(decimalValue)) {
+                    throw new Error('Invalid number');
+                }
+                
+                let result;
+                switch(toSystem) {
+                    case 'decimal':
+                        result = decimalValue.toString(10);
+                        break;
+                    case 'binary':
+                        result = decimalValue.toString(2);
+                        break;
+                    case 'octal':
+                        result = decimalValue.toString(8);
+                        break;
+                    case 'hexadecimal':
+                        result = decimalValue.toString(16).toUpperCase();
+                        break;
+                }
+                
+                const resultDiv = document.getElementById('numeral-result');
+                resultDiv.innerHTML = `
+                    <div class="result-label">${value} (${fromSystem}) =</div>
+                    <div class="result-value">${result} (${toSystem})</div>
+                    <div class="result-label">Decimal Value: ${decimalValue}</div>
+                `;
+                resultDiv.classList.add('show');
+            } catch (error) {
+                alert('Invalid number format for the selected numeral system');
+            }
+        }
+
+        // 10. Speed Converter
+        function calculateSpeed() {
+            const value = parseFloat(document.getElementById('speed-value').value);
+            const fromUnit = document.getElementById('speed-from').value;
+            const toUnit = document.getElementById('speed-to').value;
+            
+            if (!value || value <= 0) {
+                alert('Please enter a valid speed');
+                return;
+            }
+            
+            const conversions = {
+                kph: 1,
+                mph: 0.621371,
+                mps: 0.277778,
+                knot: 0.539957,
+                mach: 0.000809848
+            };
+            
+            const valueInKph = value / conversions[fromUnit];
+            const result = valueInKph * conversions[toUnit];
+            
+            const resultDiv = document.getElementById('speed-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value} ${fromUnit} =</div>
+                <div class="result-value">${result.toFixed(6)} ${toUnit}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 11. Temperature Converter
+        function calculateTemperature() {
+            const value = parseFloat(document.getElementById('temp-value').value);
+            const fromScale = document.getElementById('temp-from').value;
+            const toScale = document.getElementById('temp-to').value;
+            
+            if (isNaN(value)) {
+                alert('Please enter a valid temperature');
+                return;
+            }
+            
+            let valueInCelsius;
+            switch(fromScale) {
+                case 'celsius':
+                    valueInCelsius = value;
+                    break;
+                case 'fahrenheit':
+                    valueInCelsius = (value - 32) * 5/9;
+                    break;
+                case 'kelvin':
+                    valueInCelsius = value - 273.15;
+                    break;
+            }
+            
+            let result;
+            switch(toScale) {
+                case 'celsius':
+                    result = valueInCelsius;
+                    break;
+                case 'fahrenheit':
+                    result = (valueInCelsius * 9/5) + 32;
+                    break;
+                case 'kelvin':
+                    result = valueInCelsius + 273.15;
+                    break;
+            }
+            
+            const resultDiv = document.getElementById('temp-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${value}° ${fromScale.charAt(0).toUpperCase()} =</div>
+                <div class="result-value">${result.toFixed(2)}° ${toScale.charAt(0).toUpperCase()}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 12. BMI Calculator
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('bmi-height').value);
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const age = document.getElementById('bmi-age').value;
+            const gender = document.getElementById('bmi-gender').value;
+            
+            if (!height || height <= 0 || !weight || weight <= 0) {
+                alert('Please enter valid height and weight');
+                return;
+            }
+            
+            // Convert height from cm to meters
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            
+            let category, color;
+            if (bmi < 18.5) {
+                category = "Underweight";
+                color = "#3b82f6";
+            } else if (bmi < 25) {
+                category = "Normal weight";
+                color = "#10b981";
+            } else if (bmi < 30) {
+                category = "Overweight";
+                color = "#f59e0b";
+            } else {
+                category = "Obese";
+                color = "#ef4444";
+            }
+            
+            const resultDiv = document.getElementById('bmi-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">Height: ${height} cm</div>
+                <div class="result-label">Weight: ${weight} kg</div>
+                <div class="result-value" style="color: ${color};">BMI: ${bmi.toFixed(1)}</div>
+                <div class="result-label" style="color: ${color}; font-weight: 600;">${category}</div>
+                ${age ? `<div class="result-label">Age: ${age} years</div>` : ''}
+                <div class="result-label">Gender: ${gender}</div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // 13. GST Calculator
+        function calculateGST() {
+            const amount = parseFloat(document.getElementById('gst-amount').value);
+            const rate = parseFloat(document.getElementById('gst-rate').value);
+            const type = document.getElementById('gst-type').value;
+            
+            if (!amount || amount <= 0 || !rate || rate < 0) {
+                alert('Please enter valid amount and GST rate');
+                return;
+            }
+            
+            let gstAmount, netAmount, totalAmount;
+            
+            if (type === 'add') {
+                gstAmount = amount * (rate / 100);
+                totalAmount = amount + gstAmount;
+                netAmount = amount;
+            } else {
+                netAmount = amount / (1 + rate/100);
+                gstAmount = amount - netAmount;
+                totalAmount = amount;
+            }
+            
+            const resultDiv = document.getElementById('gst-result');
+            resultDiv.innerHTML = `
+                <div class="result-label">${type === 'add' ? 'Net Amount' : 'Total Amount'}: $${netAmount.toFixed(2)}</div>
+                <div class="result-label">GST (${rate}%): $${gstAmount.toFixed(2)}</div>
+                <div class="result-value" style="color: var(--secondary);">
+                    ${type === 'add' ? 'Total Amount' : 'Net Amount'}: $${totalAmount.toFixed(2)}
+                </div>
+            `;
+            resultDiv.classList.add('show');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMobileTools();
+            showCalculator('currency');
+            
+            setTimeout(() => {
+                refreshAds();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
